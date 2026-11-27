@@ -6834,6 +6834,8 @@ function triggerOverheat() {
 
 function gameLoop() {
 
+  requestAnimationFrame(gameLoop);
+
   if (
     running
   ) {
@@ -6852,10 +6854,6 @@ function gameLoop() {
 
   }
 
-
-  requestAnimationFrame(
-    gameLoop
-  );
 
 }
 
@@ -6931,14 +6929,13 @@ function moveBullets() {
 function bossJamKeys(count = 2, duration = 4200) {
   const available = Array.from(document.querySelectorAll(".key:not(.jammed)"));
 
-  for (let i = 0; i < Math.min(count, available.length); i++) {
+  for (let i = 0, limit = Math.min(count, available.length); i < limit; i++) {
     const key = randomItem(available);
     const index = available.indexOf(key);
 
     if (index >= 0) available.splice(index, 1);
 
-    const letter = key.dataset.key || key.textContent.trim().charAt(0);
-    jamKey(letter, duration);
+    jamKey(key, duration);
   }
 }
 
@@ -7639,7 +7636,8 @@ function launchEnemyShot(
 // ========================================================
 
 function jamKey(
-  key
+  key,
+  duration = 5000
 ) {
 
   if (
@@ -7675,10 +7673,6 @@ function jamKey(
 
   const start =
     performance.now();
-
-
-  const duration =
-    5000;
 
 
   const timer =
