@@ -1391,7 +1391,14 @@ function setCharacter(id) {
 }
 
 function showGameNotification(title, text = "", type = "info") {
-  const stack = document.getElementById("game-notifications");
+  let stack = document.getElementById(type === "global" ? "global-notifications" : "game-notifications");
+  if (!stack && type === "global") {
+    stack = document.createElement("div");
+    stack.id = "global-notifications";
+    stack.className = "game-notifications";
+    stack.setAttribute("aria-live", "polite");
+    document.body.appendChild(stack);
+  }
   if (!stack) return;
 
   const toast = document.createElement("div");
@@ -1408,7 +1415,7 @@ function showGameNotification(title, text = "", type = "info") {
   setTimeout(() => {
     toast.classList.remove("show");
     setTimeout(() => toast.remove(), 350);
-  }, 3600);
+  }, type === "global" ? 8000 : 3600);
 }
 
 
@@ -2836,169 +2843,20 @@ function tone(
 // UNIQUE GUN SOUNDS
 // ========================================================
 
-function playGunSound(
-  gunId
-) {
-
-  if (
-    gunId ===
-    "pulse"
-  ) {
-
-    tone(
-      420,
-      0.055,
-      "square",
-      0.018,
-      280
-    );
-
-  }
-
-
-  else if (
-    gunId ===
-    "redLaser"
-  ) {
-
-    tone(
-      900,
-      0.07,
-      "sawtooth",
-      0.016,
-      430
-    );
-
-  }
-
-
-  else if (
-    gunId ===
-    "cryo"
-  ) {
-
-    tone(
-      780,
-      0.09,
-      "sine",
-      0.018,
-      1150
-    );
-
-    setTimeout(
-      () =>
-        tone(
-          1300,
-          0.05,
-          "sine",
-          0.008,
-          900
-        ),
-      25
-    );
-
-  }
-
-
-  else if (
-    gunId ===
-    "flame"
-  ) {
-
-    tone(
-      150,
-      0.11,
-      "sawtooth",
-      0.02,
-      70
-    );
-
-  }
-
-
-  else if (
-    gunId ===
-    "scatter"
-  ) {
-
-    tone(
-      105,
-      0.08,
-      "square",
-      0.028,
-      65
-    );
-
-    setTimeout(
-      () =>
-        tone(
-          190,
-          0.035,
-          "square",
-          0.012,
-          95
-        ),
-      20
-    );
-
-  }
-
-
-  else if (
-    gunId ===
-    "rail"
-  ) {
-
-    tone(
-      85,
-      0.16,
-      "sawtooth",
-      0.028,
-      35
-    );
-
-    setTimeout(
-      () =>
-        tone(
-          1100,
-          0.12,
-          "sine",
-          0.02,
-          380
-        ),
-      25
-    );
-
-  }
-
-
-  else if (
-    gunId ===
-    "void"
-  ) {
-
-    tone(
-      70,
-      0.18,
-      "triangle",
-      0.025,
-      40
-    );
-
-    setTimeout(
-      () =>
-        tone(
-          320,
-          0.15,
-          "sine",
-          0.015,
-          110
-        ),
-      20
-    );
-
-  }
-
+// Short, soft energy pulses; limit overlapping rapid-fire audio.
+let lastGunSoundAt = -Infinity;
+function playGunSound(gunId) {
+  const now = performance.now();
+  if (now - lastGunSoundAt < 65) return;
+  lastGunSoundAt = now;
+  const profiles = {
+    pulse: [340, 0.055, 140], redLaser: [540, 0.06, 250],
+    cryo: [620, 0.075, 420], flame: [180, 0.08, 75],
+    scatter: [230, 0.065, 85], rail: [280, 0.085, 65],
+    void: [150, 0.09, 60]
+  };
+  const [start, duration, end] = profiles[gunId] || profiles[guns[gunId]?.sound === "laser" ? "redLaser" : guns[gunId]?.sound] || profiles.pulse;
+  tone(start, duration, "sine", 0.009, end);
 }
 
 
@@ -3129,11 +2987,11 @@ function playDroneSound(
   ) {
 
     tone(
-      650,
+      330,
       0.04,
-      "square",
-      0.012,
-      420
+      "sine",
+      0.005,
+      170
     );
 
   }
@@ -3177,11 +3035,11 @@ function playDroneSound(
   ) {
 
     tone(
-      1300,
+      480,
       0.05,
-      "square",
-      0.012,
-      700
+      "sine",
+      0.005,
+      220
     );
 
   }
@@ -7444,9 +7302,9 @@ function enemyShoot(
   tone(
     260,
     0.055,
-    "square",
-    0.012,
-    180
+    "sine",
+    0.006,
+    120
   );
 
 
